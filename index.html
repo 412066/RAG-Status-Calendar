@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>里長與長輩專屬｜清新紅黃綠作息行事曆</title>
+  <style>
+    :root {
+      --bg-main: #f3f8f4;
+      --bg-card: #ffffff;
+      --primary: #2e6f56;
+      --primary-light: #e2efe9;
+      --text-dark: #1f2924;
+      --text-muted: #52635b;
+      --border: #d5e2db;
+
+      --red-bg: #ffe5e5;
+      --red-border: #e05252;
+      --red-text: #a81c1c;
+
+      --yellow-bg: #fff8db;
+      --yellow-border: #e6b800;
+      --yellow-text: #8a6d00;
+
+      --green-bg: #e3f9e5;
+      --green-border: #38a169;
+      --green-text: #1c643b;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background-color: var(--bg-main);
+      color: var(--text-dark);
+      font-size: 18px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    /* 頂部標題與日期控制區 */
+    header {
+      background: var(--bg-card);
+      padding: 20px 24px;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(46, 111, 86, 0.08);
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 26px;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .today-badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-weight: bold;
+      font-size: 18px;
+    }
+
+    /* 控制列：年月日選擇、時間範圍、圖例 */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .control-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: #f8fbf9;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    label {
+      font-weight: bold;
+      color: var(--text-muted);
+    }
+
+    select, button {
+      font-size: 18px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid #b8cbc1;
+      background: #fff;
+      color: var(--text-dark);
+      cursor: pointer;
+    }
+
+    button {
+      font-weight: bold;
+      transition: all 0.15s;
+    }
+
+    button:hover {
+      filter: brightness(0.95);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* 狀態圖例說明 */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 17px;
+    }
+
+    .dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* 週行事曆表格區 */
+    .calendar-wrapper {
+      background: var(--bg-card);
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(46, 111, 86, 0.08);
+      border: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 960px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      text-align: center;
+      vertical-align: top;
+    }
+
+    thead th {
+      background: #edf5f0;
+      padding: 14px 8px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    thead th.is-today {
+      background: #d5ece0;
+      border-bottom: 4px solid var(--primary);
+    }
+
+    thead th.is-selected {
+      outline: 3px solid var(--primary);
+      outline-offset: -3px;
+    }
+
+    .day-title {
+      font-size: 20px;
+      font-weight: bold;
+      color: var(--text-dark);
+    }
+
+    .day-date {
+      font-size: 16px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    /* 一鍵套用整天按鈕 */
+    .quick-fill {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .quick-btn {
+      font-size: 13px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1px solid rgba(0,0,0,0.15);
+      font-weight: bold;
+    }
+
+    .time-col {
+      width: 110px;
+      background: #f8fbf9;
+      font-weight: bold;
+      font-size: 18px;
+      color: var(--primary);
+      vertical-align: middle;
+      padding: 12px 8px;
+    }
+
+    /* 時段格子 */
+    .slot-cell {
+      padding: 8px;
+      height: 86px;
+      cursor: pointer;
+      transition: transform 0.1s;
+      user-select: none;
+      position: relative;
+    }
+
+    .slot-cell:hover {
+      box-shadow: inset 0 0 0 2px var(--primary);
+    }
+
+    .status-none {
+      background: #ffffff;
+      color: #8c9c94;
+    }
+
+    .status-red {
+      background: var(--red-bg);
+      color: var(--red-text);
+      border-left: 5px solid var(--red-border);
+    }
+
+    .status-yellow {
+      background: var(--yellow-bg);
+      color: var(--yellow-text);
+      border-left: 5px solid var(--yellow-border);
+    }
+
+    .status-green {
+      background: var(--green-bg);
+      color: var(--green-text);
+      border-left: 5px solid var(--green-border);
+    }
+
+    .slot-status-label {
+      font-weight: bold;
+      font-size: 16px;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .note-btn {
+      font-size: 13px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      color: var(--text-dark);
+    }
+
+    .slot-note-text {
+      font-size: 15px;
+      font-weight: bold;
+      text-align: left;
+      word-break: break-word;
+      margin-top: 4px;
+      padding: 2px 4px;
+      background: rgba(255, 255, 255, 0.55);
+      border-radius: 4px;
+    }
+
+    /* 彈出備註視窗 */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      padding: 24px;
+      border-radius: 16px;
+      max-width: 440px;
+      width: 100%;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal h2 {
+      margin-top: 0;
+      font-size: 22px;
+      color: var(--primary);
+    }
+
+    .modal input[type="text"] {
+      width: 100%;
+      font-size: 20px;
+      padding: 12px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      margin: 12px 0 16px;
+    }
+
+    .preset-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .preset-tag {
+      font-size: 15px;
+      padding: 6px 10px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: none;
+      border-radius: 8px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="header-top">
+      <h1>🌿 清新紅黃綠作息行事曆</h1>
+      <div class="today-badge" id="todayBanner">今天是：載入中...</div>
+    </div>
+
+    <div class="controls">
+      <!-- 年月日挑選 -->
+      <div class="control-group">
+        <label>跳轉日期：</label>
+        <select></select> 年
+        <select id="monthSelect"></select> 月
+        <select id="daySelect"></select> 日
+        <button class="btn-primary" id="btnToday">回到今天</button>
+      </div>
+
+      <!-- 每日顯示時間範圍 -->
+      <div class="control-group">
+        <label>顯示時段：</label>
+        <select id="startHourSelect"></select> 至
+        <select id="endHourSelect"></select>
+      </div>
+    </div>
+
+    <!-- 顏色圖例 -->
+    <div class="legend">
+      <div class="legend-item" style="background: var(--red-bg); color: var(--red-text);">
+        <span class="dot" style="background: var(--red-border);"></span> 紅燈：休息中 / 需要個人時間
+      </div>
+      <div class="legend-item" style="background: var(--yellow-bg); color: var(--yellow-text);">
+        <span class="dot" style="background: var(--yellow-border);"></span> 黃燈：還好 / 視情況處理
+      </div>
+      <div class="legend-item" style="background: var(--green-bg); color: var(--green-text);">
+        <span class="dot" style="background: var(--green-border);"></span> 綠燈：很輕鬆 / 歡迎聊天來訪
+      </div>
+      <div class="legend-item" style="background: #f0f4f2; color: var(--text-muted);">
+        💡 提示：直接點擊格子可切換「紅 → 黃 → 綠 → 清除」，按「備註」可寫下事項
+      </div>
+    </div>
+  </header>
+
+  <div class="calendar-wrapper">
+    <table id="calendarTable">
+      <thead id="calendarHead"></thead>
+      <tbody id="calendarBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 備註輸入視窗 -->
+<div class="modal-backdrop" id="noteModal">
+  <div class="modal">
+    <h2 id="modalTitle">編輯時段備註</h2>
+    <input type="text" id="noteInput" placeholder="例如：里民服務、午睡、泡茶聊天..." maxlength="20">
+    <div class="preset-tags">
+      <button type="button" class="preset-tag" onclick="fillPreset('里民服務時間')">+ 里民服務時間</button>
+      <button type="button" class="preset-tag" onclick="fillPreset('午睡休息')">+ 午睡休息</button>
+      <button type="button" class="preset-tag" onclick="fillPreset('歡迎來泡茶')">+ 歡迎來泡茶</button>
+      <button type="button" class="preset-tag" onclick="fillPreset('外出巡視')">+ 外出巡視</button>
+      <button type="button" class="preset-tag" onclick="fillPreset('用餐時間')">+ 用餐時間</button>
+    </div>
+    <div class="modal-actions">
+      <button type="button" onclick="clearNote()" style="color:#a81c1c;">清除文字</button>
+      <button type="button" onclick="closeModal()">取消</button>
+
