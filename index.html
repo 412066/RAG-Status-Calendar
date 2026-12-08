@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>里長與長輩專屬｜清新紅黃綠作息行事曆</title>
+  <title>里長與長輩專屬｜紅黃綠作息行事曆</title>
   <style>
     :root {
       --bg-main: #f3f8f4;
@@ -13,15 +13,12 @@
       --text-dark: #1f2924;
       --text-muted: #52635b;
       --border: #d5e2db;
-
       --red-bg: #ffe5e5;
       --red-border: #e05252;
       --red-text: #a81c1c;
-
       --yellow-bg: #fff8db;
       --yellow-border: #e6b800;
       --yellow-text: #8a6d00;
-
       --green-bg: #e3f9e5;
       --green-border: #38a169;
       --green-text: #1c643b;
@@ -46,7 +43,6 @@
       margin: 0 auto;
     }
 
-    /* 頂部標題與日期控制區 */
     header {
       background: var(--bg-card);
       padding: 20px 24px;
@@ -85,7 +81,6 @@
       font-size: 18px;
     }
 
-    /* 控制列：年月日選擇、時間範圍、圖例 */
     .controls {
       display: flex;
       flex-wrap: wrap;
@@ -135,7 +130,6 @@
       border-color: var(--primary);
     }
 
-    /* 狀態圖例說明 */
     .legend {
       display: flex;
       flex-wrap: wrap;
@@ -160,7 +154,6 @@
       display: inline-block;
     }
 
-    /* 週行事曆表格區 */
     .calendar-wrapper {
       background: var(--bg-card);
       border-radius: 16px;
@@ -211,7 +204,6 @@
       margin-bottom: 8px;
     }
 
-    /* 一鍵套用整天按鈕 */
     .quick-fill {
       display: flex;
       justify-content: center;
@@ -223,7 +215,7 @@
       font-size: 13px;
       padding: 4px 6px;
       border-radius: 6px;
-      border: 1px solid rgba(0,0,0,0.15);
+      border: 1px solid rgba(0, 0, 0, 0.15);
       font-weight: bold;
     }
 
@@ -237,7 +229,6 @@
       padding: 12px 8px;
     }
 
-    /* 時段格子 */
     .slot-cell {
       padding: 8px;
       height: 86px;
@@ -287,7 +278,7 @@
       font-size: 13px;
       padding: 2px 6px;
       border-radius: 6px;
-      background: rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.85);
       border: 1px solid rgba(0, 0, 0, 0.15);
       color: var(--text-dark);
     }
@@ -299,11 +290,10 @@
       word-break: break-word;
       margin-top: 4px;
       padding: 2px 4px;
-      background: rgba(255, 255, 255, 0.55);
+      background: rgba(255, 255, 255, 0.6);
       border-radius: 4px;
     }
 
-    /* 彈出備註視窗 */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -371,21 +361,19 @@
 <div class="container">
   <header>
     <div class="header-top">
-      <h1>🌿 清新紅黃綠作息行事曆</h1>
+      <h1>🌿 紅黃綠作息行事曆</h1>
       <div class="today-badge" id="todayBanner">今天是：載入中...</div>
     </div>
 
     <div class="controls">
-      <!-- 年月日挑選 -->
       <div class="control-group">
         <label>跳轉日期：</label>
-        <select></select> 年
+        <select id="yearSelect"></select> 年
         <select id="monthSelect"></select> 月
         <select id="daySelect"></select> 日
         <button class="btn-primary" id="btnToday">回到今天</button>
       </div>
 
-      <!-- 每日顯示時間範圍 -->
       <div class="control-group">
         <label>顯示時段：</label>
         <select id="startHourSelect"></select> 至
@@ -393,44 +381,327 @@
       </div>
     </div>
 
-    <!-- 顏色圖例 -->
     <div class="legend">
       <div class="legend-item" style="background: var(--red-bg); color: var(--red-text);">
-        <span class="dot" style="background: var(--red-border);"></span> 紅燈：休息中 / 需要個人時間
+        <span class="dot" style="background: var(--red-border);"></span> 紅燈：忙碌 / 重要行程
       </div>
       <div class="legend-item" style="background: var(--yellow-bg); color: var(--yellow-text);">
-        <span class="dot" style="background: var(--yellow-border);"></span> 黃燈：還好 / 視情況處理
+        <span class="dot" style="background: var(--yellow-border);"></span> 黃燈：待確認 / 休息準備
       </div>
       <div class="legend-item" style="background: var(--green-bg); color: var(--green-text);">
-        <span class="dot" style="background: var(--green-border);"></span> 綠燈：很輕鬆 / 歡迎聊天來訪
+        <span class="dot" style="background: var(--green-border);"></span> 綠燈：有空 / 可安排活動
       </div>
-      <div class="legend-item" style="background: #f0f4f2; color: var(--text-muted);">
-        💡 提示：直接點擊格子可切換「紅 → 黃 → 綠 → 清除」，按「備註」可寫下事項
+      <div class="legend-item" style="background: #f1f5f3; color: var(--text-muted);">
+        💡 點擊格子可切換顏色，點「備註」可寫字
       </div>
     </div>
   </header>
 
   <div class="calendar-wrapper">
-    <table id="calendarTable">
-      <thead id="calendarHead"></thead>
+    <table>
+      <thead>
+        <tr id="calendarHeader"></tr>
+      </thead>
       <tbody id="calendarBody"></tbody>
     </table>
   </div>
 </div>
 
-<!-- 備註輸入視窗 -->
 <div class="modal-backdrop" id="noteModal">
   <div class="modal">
     <h2 id="modalTitle">編輯時段備註</h2>
-    <input type="text" id="noteInput" placeholder="例如：里民服務、午睡、泡茶聊天..." maxlength="20">
+    <input type="text" id="noteInput" placeholder="請輸入事項（例如：看醫生、里民活動）">
     <div class="preset-tags">
-      <button type="button" class="preset-tag" onclick="fillPreset('里民服務時間')">+ 里民服務時間</button>
-      <button type="button" class="preset-tag" onclick="fillPreset('午睡休息')">+ 午睡休息</button>
-      <button type="button" class="preset-tag" onclick="fillPreset('歡迎來泡茶')">+ 歡迎來泡茶</button>
-      <button type="button" class="preset-tag" onclick="fillPreset('外出巡視')">+ 外出巡視</button>
-      <button type="button" class="preset-tag" onclick="fillPreset('用餐時間')">+ 用餐時間</button>
+      <button type="button" class="preset-tag" onclick="addPreset('看醫生')">看醫生</button>
+      <button type="button" class="preset-tag" onclick="addPreset('量血壓')">量血壓</button>
+      <button type="button" class="preset-tag" onclick="addPreset('里民活動')">里民活動</button>
+      <button type="button" class="preset-tag" onclick="addPreset('巡守服務')">巡守服務</button>
+      <button type="button" class="preset-tag" onclick="addPreset('午休')">午休</button>
+      <button type="button" class="preset-tag" onclick="addPreset('家人聚餐')">家人聚餐</button>
     </div>
     <div class="modal-actions">
-      <button type="button" onclick="clearNote()" style="color:#a81c1c;">清除文字</button>
       <button type="button" onclick="closeModal()">取消</button>
+      <button type="button" onclick="clearNote()">清除文字</button>
+      <button type="button" class="btn-primary" onclick="saveNote()">儲存</button>
+    </div>
+  </div>
+</div>
 
+<script>
+  const STORAGE_KEY = 'elder_village_calendar_v1';
+  let scheduleData = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+
+  const today = new Date();
+  let selectedDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  let startHour = 7;
+  let endHour = 21;
+  let editingSlotKey = null;
+
+  const weekNames = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+  const statusOrder = ['none', 'green', 'yellow', 'red'];
+  const statusLabels = {
+    none: '未設定',
+    green: '🟢 有空',
+    yellow: '🟡 保留',
+    red: '🔴 忙碌'
+  };
+
+  function formatDateKey(date) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function initControls() {
+    document.getElementById('todayBanner').textContent =
+      `今天是：${today.getFullYear()}年${today.getMonth() + 1}月${today.getDate()}日（${weekNames[today.getDay()]}）`;
+
+    const yearSel = document.getElementById('yearSelect');
+    const monthSel = document.getElementById('monthSelect');
+    const daySel = document.getElementById('daySelect');
+
+    const currentYear = today.getFullYear();
+    for (let y = currentYear - 2; y <= currentYear + 5; y++) {
+      const opt = document.createElement('option');
+      opt.value = y;
+      opt.textContent = y;
+      yearSel.appendChild(opt);
+    }
+
+    for (let m = 1; m <= 12; m++) {
+      const opt = document.createElement('option');
+      opt.value = m;
+      opt.textContent = m;
+      monthSel.appendChild(opt);
+    }
+
+    const startSel = document.getElementById('startHourSelect');
+    const endSel = document.getElementById('endHourSelect');
+    for (let h = 5; h <= 23; h++) {
+      const label = `${String(h).padStart(2, '0')}:00`;
+      startSel.innerHTML += `<option value="${h}">${label}</option>`;
+      endSel.innerHTML += `<option value="${h}">${label}</option>`;
+    }
+    startSel.value = startHour;
+    endSel.value = endHour;
+
+    startSel.addEventListener('change', () => {
+      startHour = parseInt(startSel.value);
+      if (startHour > endHour) {
+        endHour = startHour;
+        endSel.value = endHour;
+      }
+      renderCalendar();
+    });
+
+    endSel.addEventListener('change', () => {
+      endHour = parseInt(endSel.value);
+      if (endHour < startHour) {
+        startHour = endHour;
+        startSel.value = startHour;
+      }
+      renderCalendar();
+    });
+
+    yearSel.addEventListener('change', onYearMonthChange);
+    monthSel.addEventListener('change', onYearMonthChange);
+    daySel.addEventListener('change', () => {
+      selectedDate = new Date(
+        parseInt(yearSel.value),
+        parseInt(monthSel.value) - 1,
+        parseInt(daySel.value)
+      );
+      renderCalendar();
+    });
+
+    document.getElementById('btnToday').addEventListener('click', () => {
+      selectedDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      syncDateSelectors();
+      renderCalendar();
+    });
+
+    syncDateSelectors();
+  }
+
+  function updateDayOptions(year, month) {
+    const daySel = document.getElementById('daySelect');
+    const daysInMonth = new Date(year, month, 0).getDate();
+    const prevDay = parseInt(daySel.value) || selectedDate.getDate();
+    daySel.innerHTML = '';
+    for (let d = 1; d <= daysInMonth; d++) {
+      const opt = document.createElement('option');
+      opt.value = d;
+      opt.textContent = d;
+      daySel.appendChild(opt);
+    }
+    daySel.value = Math.min(prevDay, daysInMonth);
+  }
+
+  function syncDateSelectors() {
+    const y = selectedDate.getFullYear();
+    const m = selectedDate.getMonth() + 1;
+    const d = selectedDate.getDate();
+    document.getElementById('yearSelect').value = y;
+    document.getElementById('monthSelect').value = m;
+    updateDayOptions(y, m);
+    document.getElementById('daySelect').value = d;
+  }
+
+  function onYearMonthChange() {
+    const y = parseInt(document.getElementById('yearSelect').value);
+    const m = parseInt(document.getElementById('monthSelect').value);
+    updateDayOptions(y, m);
+    const d = parseInt(document.getElementById('daySelect').value);
+    selectedDate = new Date(y, m - 1, d);
+    renderCalendar();
+  }
+
+  function getWeekDates(baseDate) {
+    const dayOfWeek = baseDate.getDay();
+    const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+    const monday = new Date(baseDate);
+    monday.setDate(baseDate.getDate() + diffToMonday);
+
+    const week = [];
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(monday);
+      d.setDate(monday.getDate() + i);
+      week.push(d);
+    }
+    return week;
+  }
+
+  function renderCalendar() {
+    const weekDates = getWeekDates(selectedDate);
+    const headerRow = document.getElementById('calendarHeader');
+    const tbody = document.getElementById('calendarBody');
+
+    const todayKey = formatDateKey(today);
+    const selectedKey = formatDateKey(selectedDate);
+
+    let headerHTML = `<th class="time-col">時間</th>`;
+    weekDates.forEach(date => {
+      const dKey = formatDateKey(date);
+      const isToday = dKey === todayKey ? 'is-today' : '';
+      const isSelected = dKey === selectedKey ? 'is-selected' : '';
+      const weekStr = weekNames[date.getDay()];
+      const dateStr = `${date.getMonth() + 1}/${date.getDate()}`;
+
+      headerHTML += `
+        <th class="${isToday} ${isSelected}">
+          <div class="day-title">${weekStr} ${dKey === todayKey ? '(今天)' : ''}</div>
+          <div class="day-date">${dateStr}</div>
+          <div class="quick-fill">
+            <button type="button" class="quick-btn" style="background:var(--green-bg);color:var(--green-text);" onclick="fillWholeDay('${dKey}','green')">全綠</button>
+            <button type="button" class="quick-btn" style="background:var(--yellow-bg);color:var(--yellow-text);" onclick="fillWholeDay('${dKey}','yellow')">全黃</button>
+            <button type="button" class="quick-btn" style="background:var(--red-bg);color:var(--red-text);" onclick="fillWholeDay('${dKey}','red')">全紅</button>
+          </div>
+        </th>
+      `;
+    });
+    headerRow.innerHTML = headerHTML;
+
+    let bodyHTML = '';
+    for (let h = startHour; h <= endHour; h++) {
+      const timeLabel = `${String(h).padStart(2, '0')}:00`;
+      bodyHTML += `<tr><td class="time-col">${timeLabel}</td>`;
+
+      weekDates.forEach(date => {
+        const dKey = formatDateKey(date);
+        const slotKey = `${dKey}_${h}`;
+        const slotInfo = scheduleData[slotKey] || { status: 'none', note: '' };
+        const safeNote = slotInfo.note ? escapeHTML(slotInfo.note) : '';
+        const modalTitle = `${date.getMonth() + 1}/${date.getDate()} ${timeLabel}`;
+
+        bodyHTML += `
+          <td class="slot-cell status-${slotInfo.status}" onclick="cycleStatus('${slotKey}')">
+            <div class="slot-status-label">
+              <span>${statusLabels[slotInfo.status]}</span>
+              <button type="button" class="note-btn" onclick="openNoteModal(event, '${slotKey}', '${modalTitle}')">備註</button>
+            </div>
+            ${safeNote ? `<div class="slot-note-text">${safeNote}</div>` : ''}
+          </td>
+        `;
+      });
+
+      bodyHTML += `</tr>`;
+    }
+    tbody.innerHTML = bodyHTML;
+  }
+
+  function cycleStatus(slotKey) {
+    const current = scheduleData[slotKey] || { status: 'none', note: '' };
+    const nextIdx = (statusOrder.indexOf(current.status) + 1) % statusOrder.length;
+    current.status = statusOrder[nextIdx];
+    scheduleData[slotKey] = current;
+    saveData();
+    renderCalendar();
+  }
+
+  function fillWholeDay(dateKey, status) {
+    for (let h = startHour; h <= endHour; h++) {
+      const slotKey = `${dateKey}_${h}`;
+      const current = scheduleData[slotKey] || { status: 'none', note: '' };
+      current.status = status;
+      scheduleData[slotKey] = current;
+    }
+    saveData();
+    renderCalendar();
+  }
+
+  function openNoteModal(event, slotKey, displayTitle) {
+    event.stopPropagation();
+    editingSlotKey = slotKey;
+    const current = scheduleData[slotKey] || { status: 'none', note: '' };
+    document.getElementById('modalTitle').textContent = `編輯備註（${displayTitle}）`;
+    document.getElementById('noteInput').value = current.note || '';
+    document.getElementById('noteModal').classList.add('active');
+    document.getElementById('noteInput').focus();
+  }
+
+  function closeModal() {
+    document.getElementById('noteModal').classList.remove('active');
+    editingSlotKey = null;
+  }
+
+  function addPreset(text) {
+    const input = document.getElementById('noteInput');
+    input.value = input.value ? `${input.value}、${text}` : text;
+  }
+
+  function clearNote() {
+    document.getElementById('noteInput').value = '';
+    saveNote();
+  }
+
+  function saveNote() {
+    if (!editingSlotKey) return;
+    const current = scheduleData[editingSlotKey] || { status: 'none', note: '' };
+    current.note = document.getElementById('noteInput').value.trim();
+    scheduleData[editingSlotKey] = current;
+    saveData();
+    closeModal();
+    renderCalendar();
+  }
+
+  function saveData() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(scheduleData));
+  }
+
+  function escapeHTML(str) {
+    return str.replace(/[&<>"']/g, m => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[m]));
+  }
+
+  initControls();
+  renderCalendar();
+</script>
+
+</body>
+</html>
